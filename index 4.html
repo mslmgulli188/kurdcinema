@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کورد سینما | ماڵپەڕێ فلیم و زنجیران</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Vazirmatn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script>
+        window.lucide = window.lucide || { createIcons() {} };
+        window.tailwind = window.tailwind || {};
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        cinema: {
+                            bg: '#141414',
+                            surface: '#1a1a1d',
+                            card: '#1f1f24',
+                            accent: '#E50914',
+                            accentHover: '#f40612',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #141414;
+            color: #f4f4f5;
+            font-family: 'Vazirmatn', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141414;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333338;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E50914;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .movie-card-poster {
+            transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .movie-card:hover .movie-card-poster {
+            transform: scale(1.06);
+        }
+        .hero-gradient {
+            background: linear-gradient(to left, rgba(20,20,20,0.96) 0%, rgba(20,20,20,0.72) 45%, rgba(20,20,20,0.18) 100%),
+                        linear-gradient(to top, rgba(20,20,20,1) 0%, rgba(20,20,20,0) 42%);
+        }
+        .glass-nav {
+            background: rgba(20, 20, 20, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.86);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        @keyframes slideInUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInUp 0.28s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#E50914] selection:text-white">
+
+    <!-- Header / Navigation (RTL) -->
+    <header class="fixed top-0 inset-x-0 z-40 glass-nav border-b border-white/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            
+            <!-- Brand & Nav Links -->
+            <div class="flex items-center gap-5 lg:gap-7">
+                <a href="#" onclick="event.preventDefault(); resetFilters();" class="flex items-center gap-2.5 group shrink-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#E50914] to-red-900 flex items-center justify-center shadow-lg shadow-red-900/40 group-hover:scale-105 transition-transform">
+                        <i data-lucide="clapperboard" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="text-lg sm:text-xl font-black tracking-tight text-white">کورد <span class="text-[#E50914]">سینما</span></span>
+                        <span class="text-[10px] text-zinc-400 font-medium tracking-wider hidden sm:block">KURD CINEMA</span>
+                    </div>
+                </a>
+
+                <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-zinc-300">
+                    <button onclick="setNavTab('all')" id="nav-all" class="nav-link text-white font-bold transition-colors hover:text-white">سەرەکی</button>
+                    <button onclick="setNavTab('trending')" id="nav-trending" class="nav-link transition-colors hover:text-white">باوترین</button>
+                    <button onclick="setNavTab('custom')" id="nav-custom" class="nav-link transition-colors hover:text-white">یێن من</button>
+                    <button onclick="setNavTab('mylist')" id="nav-mylist" class="nav-link transition-colors hover:text-white flex items-center gap-1.5">
+                        لیستا من
+                        <span id="mylist-count" class="bg-[#E50914] text-white text-[10px] px-1.5 py-0.5 rounded-full hidden">0</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Search & Actions -->
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-1 justify-end max-w-2xl">
+                <!-- Search Input -->
+                <div class="relative flex-1 max-w-[155px] sm:max-w-[220px]">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="گەڕان ل فلیمان..." 
+                        class="w-full bg-zinc-900/90 border border-white/10 rounded-full py-2 pr-9 pl-3 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/50 transition-all"
+                    >
+                </div>
+
+                <!-- API Settings Button -->
+                <button 
+                    onclick="openApiModal()" 
+                    class="flex items-center gap-1.5 bg-zinc-800/90 hover:bg-zinc-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-full border border-white/15 transition-all shrink-0"
+                    title="ڕێکخستنی API"
+                >
+                    <i data-lucide="settings-2" class="w-4 h-4 text-amber-400"></i>
+                    <span class="hidden sm:inline">ڕێکخستنی API</span>
+                </button>
+
+                <!-- Export JSON Button -->
+                <button 
+                    onclick="exportMoviesJSON()" 
+                    title="Export JSON"
+                    class="hidden md:flex items-center justify-center p-2.5 rounded-full bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 border border-white/10 transition-colors shrink-0"
+                >
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Add Movie Button -->
+                <button 
+                    onclick="openAddModal()" 
+                    class="flex items-center gap-1.5 bg-[#E50914] hover:bg-[#f40612] text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-full shadow-lg shadow-red-900/30 transition-all hover:scale-105 active:scale-95 shrink-0"
+                >
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">زیادکردنی فیلم +</span>
+                    <span class="sm:hidden">زیادکردن +</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 pt-16 sm:pt-20">
+        
+        <!-- Hero Banner -->
+        <section id="hero-section" class="relative w-full h-[440px] sm:h-[520px] lg:h-[580px] overflow-hidden bg-zinc-950">
+            <img id="hero-backdrop" src="" alt="" class="absolute inset-0 w-full h-full object-cover object-center opacity-75 transition-all duration-700">
+            <div class="absolute inset-0 hero-gradient"></div>
+
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-end pb-10 sm:pb-14 lg:pb-16">
+                <div class="max-w-2xl space-y-3.5">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                        <span id="hero-source-badge" class="bg-[#E50914] text-white text-xs font-bold px-2.5 py-1 rounded-md">
+                            Internet Archive
+                        </span>
+                        <span id="hero-category" class="bg-white/10 backdrop-blur-sm border border-white/15 text-zinc-100 text-xs font-medium px-2.5 py-1 rounded-md">
+                            دراما
+                        </span>
+                        <span id="hero-year" class="text-zinc-200 text-xs sm:text-sm font-medium flex items-center gap-1">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i> 2025
+                        </span>
+                        <span id="hero-rating" class="text-amber-400 text-xs sm:text-sm font-bold flex items-center gap-1">
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> 8.8
+                        </span>
+                    </div>
+
+                    <h1 id="hero-title" class="text-2xl sm:text-4xl lg:text-6xl font-black text-white leading-tight drop-shadow-md">
+                        کورد سینما
+                    </h1>
+
+                    <p id="hero-desc" class="text-xs sm:text-base text-zinc-200 leading-relaxed line-clamp-3 max-w-xl">
+                        کورتیەکا فلیمی ل ڤێرێ دیار دبیت...
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button id="hero-watch-btn" class="flex items-center gap-2 bg-[#E50914] hover:bg-[#f40612] text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-red-900/40 transition-all hover:scale-105 active:scale-95 text-sm sm:text-base">
+                            <i data-lucide="play" class="w-5 h-5 fill-white"></i>
+                            تەماشە بکە
+                        </button>
+                        <button id="hero-list-btn" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-white font-semibold px-5 py-3 rounded-xl transition-all text-sm sm:text-base">
+                            <i data-lucide="bookmark" class="w-5 h-5"></i>
+                            <span>لیستا من</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter Bar & Grid Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            
+            <!-- Mobile Nav Tabs -->
+            <div class="flex lg:hidden items-center gap-2 overflow-x-auto pb-4 mb-3 border-b border-white/10 no-scrollbar">
+                <button onclick="setNavTab('all')" id="m-nav-all" class="mobile-nav-link px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/15 text-white shrink-0">سەرەکی</button>
+                <button onclick="setNavTab('trending')" id="m-nav-trending" class="mobile-nav-link px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 shrink-0">باوترین</button>
+                <button onclick="setNavTab('custom')" id="m-nav-custom" class="mobile-nav-link px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 shrink-0">یێن من</button>
+                <button onclick="setNavTab('mylist')" id="m-nav-mylist" class="mobile-nav-link px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 shrink-0">لیستا من</button>
+                <button onclick="exportMoviesJSON()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-zinc-200 border border-white/10 shrink-0 flex items-center gap-1">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Export JSON
+                </button>
+            </div>
+
+            <!-- Dynamic Genre Pills Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar" id="category-pills"></div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-zinc-400 shrink-0">
+                    <span id="status-indicator" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 border border-white/10 text-[11px]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> چاڤەڕێی API
+                    </span>
+                    <span id="movies-count-label">0 فلیم</span>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loading-state" class="hidden flex-col items-center justify-center py-20 text-center">
+                <div class="w-10 h-10 border-4 border-[#E50914]/30 border-t-[#E50914] rounded-full animate-spin mb-4"></div>
+                <p class="text-sm text-zinc-300 font-medium">دگەڕێت و فلیمان ژ Internet Archive دئینیت...</p>
+            </div>
+
+            <!-- Movie Grid -->
+            <div id="movies-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-zinc-900 border border-white/10 flex items-center justify-center mb-4 text-zinc-500">
+                    <i data-lucide="film" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1">چ فلیم نەهاتنە دیتن</h3>
+                <p class="text-sm text-zinc-400 max-w-sm mb-5">ب ناڤەکێ دی بگەڕە، فلتەری بگۆهۆڕە یان فلیمەکێ نوی ب دەستی زێدە بکە.</p>
+                <div class="flex items-center gap-2">
+                    <button onclick="resetFilters()" class="bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-all">
+                        نیشاندانا هەمیان
+                    </button>
+                    <button onclick="openAddModal()" class="flex items-center gap-1.5 bg-[#E50914] hover:bg-[#f40612] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        زیادکردنی فیلم +
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-zinc-950/90 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
+            <div class="flex flex-col sm:flex-row items-center gap-2 text-center sm:text-right">
+                <span class="font-bold text-zinc-200">کورد سینما</span>
+                <span class="hidden sm:inline">•</span>
+                <span>تێبینی ئاسایشێ: کلیلێن API بۆ TMDB و سێرڤەرێ Embed دهێنە هنارتن.</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <button onclick="openApiModal()" class="hover:text-white transition-colors flex items-center gap-1">
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5 text-amber-400"></i>
+                    ڕێکخستنی API
+                </button>
+                <button onclick="exportMoviesJSON()" class="hover:text-white transition-colors flex items-center gap-1">
+                    <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+                    Export JSON
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Resilient Watch / Video Player Modal -->
+    <div id="watch-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 modal-backdrop">
+        <div class="bg-[#18181b] border border-white/15 rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10 bg-zinc-900/80 sticky top-0 z-10">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#E50914] animate-pulse shrink-0"></span>
+                    <h2 id="watch-title" class="text-base sm:text-lg font-bold text-white truncate">ناڤێ فلیمی</h2>
+                </div>
+                <button onclick="closeWatchModal()" class="p-2 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Server Tabs Bar -->
+            <div class="px-4 sm:px-6 py-2.5 bg-zinc-950/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5" id="server-tabs">
+                    <button id="srv-btn-nexstream" onclick="switchServer('nexstream')" class="srv-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E50914] text-white transition-colors flex items-center gap-1.5">
+                        <i data-lucide="server" class="w-3.5 h-3.5"></i>
+                        Server 1: Nexstream Embed
+                    </button>
+                    <button id="srv-btn-trailer" onclick="switchServer('trailer')" class="srv-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="youtube" class="w-3.5 h-3.5 text-red-400"></i>
+                        Server 2: YouTube Trailer
+                    </button>
+                    <button id="srv-btn-custom" onclick="switchServer('custom')" class="srv-tab hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors items-center gap-1.5">
+                        <i data-lucide="film" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        پلەیەر
+                    </button>
+                </div>
+
+                
+            </div>
+
+            <!-- Responsive Iframe Player -->
+            <div class="relative w-full aspect-video bg-black flex items-center justify-center">
+                <iframe 
+                    id="watch-iframe" 
+                    src="" 
+                    class="w-full h-full border-0" 
+                    allow="autoplay; encrypted-media; fullscreen; picture-in-picture" 
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                ></iframe>
+                <div id="player-fallback-msg" class="hidden absolute inset-0 bg-zinc-950/95 flex-col items-center justify-center text-center p-6 space-y-3">
+                    <i data-lucide="shield-alert" class="w-12 h-12 text-amber-400"></i>
+                    <p id="fallback-title" class="text-sm sm:text-base font-bold text-white">لینکێ پەخشکرنێ نەهاتە بارکرن</p>
+                    <p id="fallback-reason" class="text-xs sm:text-sm text-zinc-400 max-w-md">
+                        دوگمەیا «کردنەوە لە پەنجەرەی نوێ» تاقی بکە یان سێرڤەرێ دی بگرە.
+                    </p>
+                </div>
+            </div>
+
+            <div class="px-4 sm:px-6 py-3 bg-zinc-950/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <span id="player-status" role="status" class="text-xs text-amber-200"></span>
+                <div class="flex flex-wrap items-center gap-2">
+<button type="button" onclick="nextServer()" class="bg-[#E50914] text-white text-xs font-semibold px-3 py-1.5 rounded-lg">کار ناکەت؟ سێرڤەرێ دی</button>
+                    <button 
+                        onclick="copyCurrentStreamLink()" 
+                        class="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-white/10 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                    >
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        کۆپیکردنی لینک
+                    </button>
+                    <a 
+                        id="watch-newtab-link" 
+                        href="#" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                    >
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        کردنەوە لە پەنجەرەی نوێ
+                    </a>
+                </div>
+            </div>
+
+            <!-- Movie Details Below Player -->
+            <div class="p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                        <span id="watch-category" class="bg-[#E50914]/20 text-red-400 border border-red-500/30 font-semibold px-3 py-1 rounded-full">ئەکشن</span>
+                        <span id="watch-year" class="bg-zinc-900 text-zinc-300 border border-white/10 px-3 py-1 rounded-full flex items-center gap-1">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i> 2025
+                        </span>
+                        <span id="watch-rating" class="bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> 8.8
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="watch-fav-btn" class="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-xl border border-white/10 transition-colors">
+                            <i data-lucide="bookmark" class="w-4 h-4"></i>
+                            <span>لیستا من</span>
+                        </button>
+                        <button id="watch-delete-btn" class="hidden items-center gap-1.5 bg-red-950/60 hover:bg-red-900/80 text-red-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-red-500/20 transition-colors" title="ژێبرنا فلیمی">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="watch-desc" class="text-sm sm:text-base text-zinc-300 leading-relaxed">
+                    وەسفێ فلیمی...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Settings Modal -->
+    <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 modal-backdrop">
+        <div class="bg-[#18181b] border border-white/15 rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-zinc-900/80 sticky top-0 z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/25">
+                        <i data-lucide="settings-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">ڕێکخستنی API</h2>
+                        <p class="text-[11px] text-zinc-400">Internet Archive + Embed Template</p>
+                    </div>
+                </div>
+                <button onclick="closeApiModal()" class="p-2 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="api-settings-form" class="p-6 space-y-4">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-zinc-200">TMDB API Key</label>
+                    <input 
+                        type="text" 
+                        id="input-tmdb-key" 
+                        required
+                        class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#E50914] font-mono text-left" 
+                        dir="ltr"
+                    >
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-zinc-200">Nexstream API Key</label>
+                    <input 
+                        type="text" 
+                        id="input-nx-key" 
+                        class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#E50914] font-mono text-left" 
+                        dir="ltr"
+                    >
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-zinc-200">لینکێ Embed یێ یەدەگ (ئارەزوومەندانە)</label>
+                    <input type="text" id="input-backup-template" dir="ltr" placeholder="https://example.com/embed/{id}" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white font-mono text-left">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-zinc-200">Embed URL Template</label>
+                    <input 
+                        type="text" 
+                        id="input-embed-template" 
+                        class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#E50914] font-mono text-left" 
+                        dir="ltr"
+                    >
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span class="text-[11px] text-zinc-500">قالبێن یەدەگ:</span>
+                        <button type="button" onclick="applyEmbedPreset('nexstream')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-2 py-0.5 rounded border border-white/10">Nexstream</button>
+                        <button type="button" onclick="applyEmbedPreset('vidsrc')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-2 py-0.5 rounded border border-white/10">VidSrc</button>
+                    </div>
+                    <p class="text-[11px] text-zinc-400">
+                        گۆڕاوا: <code class="bg-zinc-800 px-1 rounded text-amber-300">{id}</code> و <code class="bg-zinc-800 px-1 rounded text-amber-300">{nx_key}</code>.
+                    </p>
+                </div>
+
+                <div class="bg-zinc-900/90 border border-white/10 rounded-xl p-3 text-[11px] text-zinc-400 flex items-start gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                    <span>کلیلێن API د براوزەرێ تە دا دهێنە پاراستن و بۆ TMDB و سێرڤەرێ Embed دهێنە هنارتن.</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+                    <button type="button" onclick="resetDefaultApiSettings()" class="text-xs font-medium text-zinc-400 hover:text-amber-300 transition-colors">
+                        زڤڕاندنا بنەڕەتی
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeApiModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-zinc-800 transition-colors">
+                            داخستن
+                        </button>
+                        <button type="submit" class="flex items-center gap-2 bg-[#E50914] hover:bg-[#f40612] text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-red-900/30 transition-all">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            تازەکردنەوە و هێنانی فیلمەکان
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Movie Manually Modal -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 modal-backdrop">
+        <div class="bg-[#18181b] border border-white/15 rounded-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-zinc-900/80 sticky top-0 z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#E50914]/20 text-[#E50914] flex items-center justify-center">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="text-lg font-bold text-white">زیادکردنی فیلم +</h2>
+                </div>
+                <button onclick="closeAddModal()" class="p-2 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="add-movie-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">ناڤێ فلیمی *</label>
+                    <input type="text" id="input-title" required placeholder="بۆ نموونە: Dune: Part Two" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E50914]">
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1.5">سال *</label>
+                        <input type="number" id="input-year" required min="1950" max="2030" value="2025" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#E50914]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1.5">جۆر *</label>
+                        <select id="input-category" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#E50914]">
+                            <option value="ئەکشن">ئەکشن</option>
+                            <option value="دراما">دراما</option>
+                            <option value="کۆمێدی">کۆمێدی</option>
+                            <option value="ئەنیمەیشن">ئەنیمەیشن</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1.5">ڕەیتینگ (1-10) *</label>
+                        <input type="number" id="input-rating" required step="0.1" min="1" max="10" value="8.5" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#E50914]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">لینکێ وێنەی (Poster URL) *</label>
+                    <input type="url" id="input-poster" required placeholder="https://example.com/poster.jpg" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E50914] text-left" dir="ltr">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">لینکێ پەخشکرنێ (Custom Embed URL) *</label>
+                    <input type="url" id="input-embed" required placeholder="https://www.youtube.com/embed/VIDEO_ID" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E50914] text-left" dir="ltr">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">وەسفێ فلیمی *</label>
+                    <textarea id="input-desc" required rows="3" placeholder="کورتیەک ل سەر چیرۆکا فلیمی..." class="w-full bg-zinc-900 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E50914] resize-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+                    <button type="button" onclick="closeAddModal()" class="px-5 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-zinc-800 transition-colors">
+                        هەلوەشاندن
+                    </button>
+                    <button type="submit" class="bg-[#E50914] hover:bg-[#f40612] text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-red-900/30 transition-all hover:scale-[1.02]">
+                        زێدەکرنا فلیمی
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
+        const TMDB_IMG_W500 = 'https://image.tmdb.org/t/p/w500';
+        const TMDB_IMG_ORIG = 'https://image.tmdb.org/t/p/original';
+
+        const DEFAULTS = {
+            TMDB_KEY: '',
+            NX_KEY: '',
+            EMBED_TEMPLATE: 'https://api.codespecters.com/embed/movie/{id}?key={nx_key}'
+        };
+
+        const EMBED_PRESETS = {
+            nexstream: 'https://api.codespecters.com/embed/movie/{id}?key={nx_key}',
+            vidsrc: 'https://vidsrc.xyz/embed/movie/{id}'
+        };
+
+        const STORAGE_KEYS = {
+            TMDB_KEY: 'kurd_cinema_tmdb_key',
+            NX_KEY: 'kurd_cinema_nx_key',
+            EMBED_TEMPLATE: 'kurd_cinema_embed_template',
+            BACKUP: 'kurd_cinema_backup_template',
+            SAVED: 'kurd_cinema_saved_movies',
+            CUSTOM_MOVIES: 'kurd_cinema_custom_movies_v3',
+            MY_LIST: 'kurd_cinema_mylist_v3'
+        };
+
+        const FALLBACK_MOVIES = [];
+
+        const DEFAULT_GENRES = [
+            { id: 'all', name: 'هەمی' },
+            { id: 28, name: 'ئەکشن' },
+            { id: 18, name: 'دراما' },
+            { id: 35, name: 'کۆمێدی' },
+            { id: 16, name: 'ئەنیمەیشن' }
+        ];
+
+        // State
+        let tmdbApiKey = '';
+        let nxApiKey = '';
+        let embedTemplate = '';
+        let customMovies = [];
+        let myList = [];
+        let tmdbPopular = [];
+        let tmdbTrending = [];
+        let tmdbSearchResults = [];
+        let genres = [...DEFAULT_GENRES];
+
+        let currentNavTab = 'all';
+        let selectedGenreId = 'all';
+        let searchQuery = '';
+        let searchDebounceTimer = null;
+        let currentWatchMovie = null;
+        let currentServer = 'nexstream';
+        let currentTrailerEmbedUrl = '';
+        let backupTemplate = '';
+        let savedMovies = [];
+        let loadTimer = null;
+        let watchToken = 0;
+        let searchToken = 0;
+        const GENRE_KU = { 28:'ئەکشن', 12:'سەرکێشی', 16:'ئەنیمەیشن', 35:'کۆمێدی', 80:'تاوان', 99:'دۆکیومێنتاری', 18:'دراما', 10751:'خێزانی', 14:'خەیاڵی', 36:'مێژوو', 27:'ترسناک', 10402:'مۆسیقا', 9648:'نهێنی', 10749:'ڕۆمانسی', 878:'زانستی خەیاڵی', 53:'هەژێنەر', 10752:'شەڕ', 37:'وێسترن' };
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+        function store(key, value) { try { localStorage.setItem(key, value); } catch (e) { console.warn(e); } }
+
+        async function tmdb(path, params = {}) {
+            const q = new URLSearchParams({ api_key: tmdbApiKey, language: 'en-US', ...params });
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 10000);
+            try {
+                const res = await fetch(`${TMDB_BASE_URL}${path}?${q}`, { signal: ctrl.signal });
+                if (!res.ok) throw new Error(res.status === 401 ? 'کلیلێ TMDB خەلەتە' : `TMDB HTTP ${res.status}`);
+                return await res.json();
+            } finally { clearTimeout(t); }
+        }
+
+        function init() {
+            seedAndLoadSettings();
+            tmdbApiKey = ''; nxApiKey = '';
+            try { localStorage.removeItem(STORAGE_KEYS.TMDB_KEY); localStorage.removeItem(STORAGE_KEYS.NX_KEY); } catch (e) {}
+            document.querySelectorAll('[onclick="openApiModal()"]').forEach(b => b.remove());
+            document.getElementById('srv-btn-nexstream').remove();
+            document.getElementById('srv-btn-trailer').remove();
+            document.querySelector('[onclick="nextServer()"]').remove();
+            bindEvents();
+            lucide.createIcons();
+            updateMyListBadge();
+            fetchAllFromTMDB();
+        }
+
+        function seedAndLoadSettings() {
+            try {
+                if (localStorage.getItem(STORAGE_KEYS.TMDB_KEY) === null) {
+                    localStorage.setItem(STORAGE_KEYS.TMDB_KEY, DEFAULTS.TMDB_KEY);
+                }
+                if (localStorage.getItem(STORAGE_KEYS.NX_KEY) === null) {
+                    localStorage.setItem(STORAGE_KEYS.NX_KEY, DEFAULTS.NX_KEY);
+                }
+                if (localStorage.getItem(STORAGE_KEYS.EMBED_TEMPLATE) === null) {
+                    localStorage.setItem(STORAGE_KEYS.EMBED_TEMPLATE, DEFAULTS.EMBED_TEMPLATE);
+                }
+
+                tmdbApiKey = (localStorage.getItem(STORAGE_KEYS.TMDB_KEY) || DEFAULTS.TMDB_KEY).trim();
+                nxApiKey = (localStorage.getItem(STORAGE_KEYS.NX_KEY) || DEFAULTS.NX_KEY).trim();
+                embedTemplate = (localStorage.getItem(STORAGE_KEYS.EMBED_TEMPLATE) || DEFAULTS.EMBED_TEMPLATE).trim();
+                customMovies = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_MOVIES) || '[]');
+                myList = JSON.parse(localStorage.getItem(STORAGE_KEYS.MY_LIST) || '[]');
+            } catch (e) {
+                console.error('Storage error:', e);
+                tmdbApiKey = DEFAULTS.TMDB_KEY;
+                nxApiKey = DEFAULTS.NX_KEY;
+                embedTemplate = DEFAULTS.EMBED_TEMPLATE;
+            }
+            try {
+                backupTemplate = localStorage.getItem(STORAGE_KEYS.BACKUP) || '';
+                savedMovies = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED) || '[]');
+            } catch (e) { savedMovies = []; }
+            syncApiInputs();
+        }
+
+        function syncApiInputs() {
+            document.getElementById('input-backup-template').value = backupTemplate;
+            document.getElementById('input-tmdb-key').value = tmdbApiKey;
+            document.getElementById('input-nx-key').value = nxApiKey;
+            document.getElementById('input-embed-template').value = embedTemplate;
+        }
+
+        function bindEvents() {
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim();
+                clearTimeout(searchDebounceTimer);
+                tmdbSearchResults = [];
+                if (!searchQuery) {
+                    searchToken++;
+                    setLoading(false);
+                    tmdbSearchResults = [];
+                    renderMovies();
+                    return;
+                }
+                if (tmdbApiKey) {
+                    searchDebounceTimer = setTimeout(() => searchTMDB(searchQuery), 380);
+                } else {
+                    renderMovies();
+                }
+            });
+
+            document.getElementById('api-settings-form').addEventListener('submit', handleSaveApiSettings);
+            document.getElementById('add-movie-form').addEventListener('submit', handleAddManualMovie);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeWatchModal();
+                    closeApiModal();
+                    closeAddModal();
+                }
+            });
+
+            ['watch-modal', 'api-modal', 'add-modal'].forEach(id => {
+                document.getElementById(id).addEventListener('click', (e) => {
+                    if (e.target.id === id) {
+                        if (id === 'watch-modal') closeWatchModal();
+                        if (id === 'api-modal') closeApiModal();
+                        if (id === 'add-modal') closeAddModal();
+                    }
+                });
+            });
+        }
+
+        function setLoading(isLoading) {
+            document.getElementById('loading-state').classList.toggle('hidden', !isLoading);
+            document.getElementById('loading-state').classList.toggle('flex', isLoading);
+            if (isLoading) {
+                document.getElementById('movies-grid').innerHTML = '';
+                document.getElementById('empty-state').classList.add('hidden');
+            }
+        }
+
+        function updateStatusIndicator(text, color = 'emerald') {
+            const el = document.getElementById('status-indicator');
+            const dot = color === 'emerald' ? 'bg-emerald-400' : color === 'red' ? 'bg-red-500' : 'bg-amber-400';
+            el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot}"></span> ${text}`;
+        }
+
+        function buildNexstreamUrl(tmdbId) {
+            if (!tmdbId || !embedTemplate) return '';
+            return embedTemplate
+                .replaceAll('{id}', encodeURIComponent(tmdbId))
+                .replace('{nx_key}', encodeURIComponent(nxApiKey));
+        }
+
+        function cloudflareUrl(url) {
+            const m = String(url || '').match(/(https:\/\/customer-[a-z0-9]+\.cloudflarestream\.com\/[a-f0-9]{32})/i);
+            return m ? `${m[1]}/iframe` : '';
+        }
+
+        // فلمێن تە یێن Cloudflare Stream (هەمی سەرەدانکەر دبینن). نموونە بێ // :
+        const MY_VIDEOS = [
+            // { title: 'ناڤێ فلمی', year: '2026', desc: 'وەسف', url: 'https://customer-CODE.cloudflarestream.com/VIDEO_UID/watch' },
+        ];
+
+        function myVideos() {
+            return MY_VIDEOS.filter(v => cloudflareUrl(v.url)).map(v => {
+                const embed = cloudflareUrl(v.url);
+                const poster = v.poster || embed.replace(/iframe$/, 'thumbnails/thumbnail.jpg');
+                return { id: 'cf_' + embed.split('/')[3], source: 'archive', title: v.title, year: v.year || '', rating: '—',
+                    category: 'دراما', genreIds: [18], poster, backdrop: poster, embed_url: embed, description: v.desc || '' };
+            });
+        }
+
+        function normalizeEmbedUrl(url) {
+            if (cloudflareUrl(url)) return cloudflareUrl(url);
+            if (!url) return '';
+            const trimmed = url.trim();
+            const ytMatch = trimmed.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (ytMatch && ytMatch[1]) {
+                return `https://www.youtube.com/embed/${ytMatch[1]}`;
+            }
+            return trimmed;
+        }
+
+        function mapTMDBMovie(item) {
+            const genreName = (item.genre_ids && item.genre_ids.length)
+                ? (genres.find(g => g.id === item.genre_ids[0])?.name || 'فلیم')
+                : 'فلیم';
+            return {
+                id: String(item.id),
+                tmdbId: item.id,
+                source: 'tmdb',
+                title: item.title || item.name || 'بێ ناڤ',
+                year: (item.release_date || item.first_air_date || '').slice(0, 4) || '—',
+                category: genreName,
+                genreIds: item.genre_ids || [],
+                rating: item.vote_average ? Number(item.vote_average).toFixed(1) : '—',
+                poster: item.poster_path ? `${TMDB_IMG_W500}${item.poster_path}` : `https://placehold.co/400x600/18181b/e4e4e7?text=${encodeURIComponent(item.title || 'Movie')}`,
+                backdrop: item.backdrop_path ? `${TMDB_IMG_ORIG}${item.backdrop_path}` : (item.poster_path ? `${TMDB_IMG_ORIG}${item.poster_path}` : ''),
+                description: item.overview || 'چ وەسف بۆ ڤی فلیمی نەهاتیە زێدەکرن.',
+                embed_url: ''
+            };
+        }
+
+        const PD_LIST = `c|The Kid 1921;The Gold Rush 1925;The Circus 1928;A Woman of Paris 1923;Shoulder Arms 1918;A Dog's Life 1918;The Immigrant 1917;Easy Street 1917;The Rink 1916;The Pawnshop 1916;The General 1926;Sherlock Jr. 1924;The Navigator 1924;Our Hospitality 1923;Seven Chances 1925;Go West 1925;Battling Butler 1926;College 1927;Steamboat Bill, Jr. 1928;The Cameraman 1928;Three Ages 1923;One Week 1920;Cops 1922;Safety Last! 1923;Girl Shy 1924;The Freshman 1925;The Kid Brother 1927;Speedy 1928;Why Worry? 1923;Grandma's Boy 1922;His Girl Friday 1940;My Man Godfrey 1936;Nothing Sacred 1937;The Cocoanuts 1929;Animal Crackers 1930;The Marriage Circle 1924
+h|Nosferatu 1922;The Cabinet of Dr. Caligari 1920;The Phantom of the Opera 1925;The Golem 1920;Haxan 1922;Faust 1926;The Hunchback of Notre Dame 1923;Dr. Jekyll and Mr. Hyde 1920;The Man Who Laughs 1928;The Cat and the Canary 1927;The Bat 1926;The Monster 1925;Waxworks 1924;Destiny 1921;White Zombie 1932;Night of the Living Dead 1968;House on Haunted Hill 1959;Carnival of Souls 1962;The Last Man on Earth 1964;Dementia 13 1963;The Little Shop of Horrors 1960;A Bucket of Blood 1959;The Ape 1940
+d|Metropolis 1927;Sunrise 1927;Intolerance 1916;The Birth of a Nation 1915;Broken Blossoms 1919;Way Down East 1920;Orphans of the Storm 1921;Greed 1924;The Last Laugh 1924;Battleship Potemkin 1925;Strike 1925;October 1928;Mother 1926;Earth 1930;Man with a Movie Camera 1929;The Passion of Joan of Arc 1928;Pandora's Box 1929;Diary of a Lost Girl 1929;Flesh and the Devil 1926;It 1927;Wings 1927;The Crowd 1928;The Wind 1928;The Docks of New York 1928;Nanook of the North 1922;The Phantom Carriage 1921;Variety 1925;The Lodger 1927;Blackmail 1929;The Ring 1927;The Blue Angel 1930;All Quiet on the Western Front 1930;Little Lord Fauntleroy 1936;Meet John Doe 1941;A Star Is Born 1937;Of Human Bondage 1934;Penny Serenade 1941;Love Affair 1939
+a|The Mark of Zorro 1920;Robin Hood 1922;The Thief of Bagdad 1924;The Black Pirate 1926;The Three Musketeers 1921;Don Q Son of Zorro 1925;The Iron Mask 1929;The Lost World 1925;The Iron Horse 1924;Tumbleweeds 1925;The Big Parade 1925;Ben-Hur 1925;The Great Train Robbery 1903;A Trip to the Moon 1902;The Mysterious Island 1929;Spies 1928;Woman in the Moon 1929;The Big Trail 1930;Hell's Angels 1930;Charade 1963;D.O.A. 1949;The Stranger 1946;Detour 1945;The Hitch-Hiker 1953;Suddenly 1954;McLintock! 1963;Angel and the Badman 1947;The Outlaw 1943;Santa Fe Trail 1940;The 39 Steps 1935`;
+        const PD_CAT = { c: ['کۆمێدی', 35], h: ['ترسناک', 27], d: ['دراما', 18], a: ['ئەکشن', 28] };
+        const norm = t => String(t).toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/\b(19|20)\d\d\b/g, '').replace(/^\s*(the|a) /, '').replace(/[^a-z0-9]/g, '');
+
+        async function fetchAllFromTMDB() {
+            setLoading(true);
+            const wanted = PD_LIST.split('\n').flatMap(line => {
+                const [k, list] = line.split('|');
+                return list.split(';').map(x => ({ title: x.slice(0, -5), year: +x.slice(-4), k }));
+            });
+            const found = new Map();
+            let failed = 0;
+            for (let i = 0; i < wanted.length; i += 8) {
+                const group = wanted.slice(i, i + 8);
+                const q = `mediatype:movies AND collection:(feature_films OR silent_films) AND (${group.map(f => `title:"${f.title}"`).join(' OR ')})`;
+                const url = 'https://archive.org/advancedsearch.php?' + new URLSearchParams({ q, rows: 500, output: 'json' })
+                    + '&fl[]=identifier&fl[]=title&fl[]=year&fl[]=description&sort[]=downloads+desc';
+                try {
+                    const docs = (await (await fetch(url)).json()).response.docs;
+                    group.forEach(f => {
+                        const d = docs.find(x => norm(x.title) === norm(f.title) && (x.year ? Math.abs(x.year - f.year) <= 1 : String(x.title).includes(f.year)));
+                        if (d) found.set(f.title, {
+                            id: 'ia_' + d.identifier, source: 'archive', title: f.title, year: String(f.year), rating: '—',
+                            category: PD_CAT[f.k][0], genreIds: [PD_CAT[f.k][1]],
+                            poster: `https://archive.org/services/img/${encodeURIComponent(d.identifier)}`,
+                            backdrop: `https://archive.org/services/img/${encodeURIComponent(d.identifier)}`,
+                            embed_url: `https://archive.org/embed/${encodeURIComponent(d.identifier)}`,
+                            description: String([].concat(d.description || '')[0] || '').replace(/<[^>]*>/g, ' ').slice(0, 400)
+                        });
+                    });
+                } catch (e) { console.warn(e); failed++; }
+                tmdbPopular = [...myVideos(), ...found.values()].slice(0, 100);
+                tmdbTrending = tmdbPopular.slice(0, 20);
+                if (tmdbPopular.length) { setLoading(false); renderMovies(); }
+            }
+            tmdbPopular = [...myVideos(), ...found.values()].slice(0, 100);
+            genres = [...DEFAULT_GENRES.filter(g => g.id !== 16), { id: 27, name: 'ترسناک' }];
+            updateStatusIndicator(tmdbPopular.length ? 'Internet Archive چالاکە' : 'پەیوەندی نەبوو', tmdbPopular.length ? 'emerald' : 'red');
+            if (failed && !tmdbPopular.length) showToast('پەیوەندی ب archive.org نەبوو', 'error');
+            setupHero(tmdbPopular[0]);
+            setLoading(false);
+            renderGenrePills();
+            renderMovies();
+        }
+
+        async function searchTMDB(query) {
+            const token = ++searchToken;
+            setLoading(true);
+            let results = [];
+            try {
+                results = ((await tmdb('/search/movie', { query })).results || []).map(mapTMDBMovie);
+            } catch (err) {
+                console.warn(err);
+                if (token === searchToken) showToast('گەڕان سەرنەکەفت', 'error');
+            }
+            if (token !== searchToken) return;
+            tmdbSearchResults = results;
+            setLoading(false);
+            renderMovies();
+        }
+
+        function getAllKnownMovies() {
+            const map = new Map();
+            [...customMovies, ...tmdbSearchResults, ...tmdbTrending, ...tmdbPopular, ...savedMovies, ...FALLBACK_MOVIES].forEach(m => {
+                if (!map.has(m.id)) map.set(m.id, m);
+            });
+            return Array.from(map.values());
+        }
+
+        function getFilteredMovies() {
+            let list = [];
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                const customMatches = customMovies.filter(m => m.title.toLowerCase().includes(q));
+                const tmdbMatches = tmdbSearchResults.length ? tmdbSearchResults : [...tmdbPopular, ...tmdbTrending].filter(m => m.title.toLowerCase().includes(q));
+                const fallbackMatches = FALLBACK_MOVIES.filter(m => m.title.toLowerCase().includes(q));
+                list = [...new Map([...customMatches, ...(tmdbPopular.length ? tmdbMatches : fallbackMatches)].map(m => [m.id, m])).values()];
+            } else if (currentNavTab === 'trending') {
+                list = tmdbTrending.length ? tmdbTrending : FALLBACK_MOVIES;
+            } else if (currentNavTab === 'custom') {
+                list = customMovies;
+            } else if (currentNavTab === 'mylist') {
+                list = getAllKnownMovies().filter(m => myList.includes(m.id));
+            } else {
+                const basePool = tmdbPopular.length ? tmdbPopular : FALLBACK_MOVIES;
+                list = [...customMovies, ...basePool];
+            }
+
+            if (selectedGenreId !== 'all') {
+                list = list.filter(m => {
+                    if (Array.isArray(m.genreIds) && m.genreIds.includes(Number(selectedGenreId))) return true;
+                    const gObj = genres.find(g => String(g.id) === String(selectedGenreId));
+                    return gObj && m.category === gObj.name;
+                });
+            }
+
+            return list;
+        }
+
+        function renderGenrePills() {
+            const container = document.getElementById('category-pills');
+            container.innerHTML = genres.map(g => {
+                const isActive = String(selectedGenreId) === String(g.id);
+                return `
+                    <button 
+                        onclick="selectGenre('${g.id}')" 
+                        class="px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0 ${
+                            isActive 
+                                ? 'bg-[#E50914] text-white shadow-md shadow-red-900/30' 
+                                : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-white/10'
+                        }"
+                    >
+                        ${g.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectGenre(genreId) {
+            selectedGenreId = genreId;
+            renderGenrePills();
+            renderMovies();
+        }
+
+        function setNavTab(tab) {
+            currentNavTab = tab;
+            ['all', 'trending', 'custom', 'mylist'].forEach(t => {
+                const d = document.getElementById(`nav-${t}`);
+                if (d) {
+                    d.classList.toggle('text-white', t === tab);
+                    d.classList.toggle('font-bold', t === tab);
+                    d.classList.toggle('text-zinc-300', t !== tab);
+                }
+                const m = document.getElementById(`m-nav-${t}`);
+                if (m) {
+                    m.classList.toggle('bg-white/15', t === tab);
+                    m.classList.toggle('text-white', t === tab);
+                    m.classList.toggle('text-zinc-400', t !== tab);
+                }
+            });
+            renderMovies();
+        }
+
+        function resetFilters() {
+            searchQuery = '';
+            selectedGenreId = 'all';
+            tmdbSearchResults = [];
+            document.getElementById('search-input').value = '';
+            renderGenrePills();
+            setNavTab('all');
+        }
+
+        function setupHero(movie) {
+            document.getElementById('hero-section').classList.toggle('hidden', !movie);
+            if (!movie) return;
+            document.getElementById('hero-backdrop').src = movie.backdrop || movie.poster;
+            document.getElementById('hero-title').textContent = movie.title;
+            document.getElementById('hero-source-badge').textContent = movie.source === 'tmdb' ? 'Internet Archive' : (movie.source === 'custom' ? 'فلیمێ من' : 'دیارکری');
+            document.getElementById('hero-category').textContent = movie.category;
+            document.getElementById('hero-year').innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${esc(movie.year)}`;
+            document.getElementById('hero-rating').innerHTML = `<i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> ${esc(movie.rating)}`;
+            document.getElementById('hero-desc').textContent = movie.description;
+
+            document.getElementById('hero-watch-btn').onclick = () => openWatchModal(movie.id);
+            const listBtn = document.getElementById('hero-list-btn');
+            const isSaved = myList.includes(movie.id);
+            listBtn.innerHTML = `<i data-lucide="${isSaved ? 'check' : 'bookmark'}" class="w-5 h-5"></i><span>${isSaved ? 'د لیستا تە دایە' : 'لیستا من'}</span>`;
+            listBtn.onclick = () => {
+                toggleMyList(movie.id);
+                setupHero(movie);
+            };
+            lucide.createIcons();
+        }
+
+        function renderMovies() {
+            const grid = document.getElementById('movies-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('movies-count-label');
+            const list = getFilteredMovies();
+
+            countLabel.textContent = `${list.length} فلیم`;
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = list.map(movie => {
+                const isSaved = myList.includes(movie.id);
+                const fallbackPoster = `https://placehold.co/400x600/18181b/e4e4e7?text=${encodeURIComponent(movie.title).replace(/'/g, '%27')}`;
+                return `
+                    <article onclick="openWatchModal('${movie.id}')" class="movie-card group relative bg-cinema-card rounded-2xl overflow-hidden border border-white/5 hover:border-[#E50914]/60 cursor-pointer transition-all duration-300 hover:-translate-y-1.5 shadow-lg flex flex-col">
+                        <div class="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900">
+                            <img 
+                                src="${esc(movie.poster)}" 
+                                alt="${esc(movie.title)}"
+                                onerror="this.onerror=null;this.src='${fallbackPoster}';"
+                                class="movie-card-poster w-full h-full object-cover"
+                                loading="lazy"
+                            >
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <div class="w-12 h-12 rounded-full bg-[#E50914]/95 flex items-center justify-center shadow-xl transform scale-75 group-hover:scale-100 transition-transform duration-300">
+                                    <i data-lucide="play" class="w-5 h-5 text-white fill-white mr-0.5"></i>
+                                </div>
+                            </div>
+                            <div class="absolute top-2.5 right-2.5 bg-black/75 backdrop-blur-md border border-white/10 px-2 py-0.5 rounded-lg flex items-center gap-1 text-[11px] font-bold text-amber-400">
+                                <i data-lucide="star" class="w-3 h-3 fill-amber-400"></i>
+                                ${esc(movie.rating)}
+                            </div>
+                            <button 
+                                onclick="event.stopPropagation(); toggleMyList('${movie.id}')" 
+                                class="absolute top-2.5 left-2.5 w-7 h-7 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 flex items-center justify-center transition-colors ${isSaved ? 'text-[#E50914] border-red-500/40' : 'text-zinc-300 hover:text-white'}"
+                                title="لیستا من"
+                            >
+                                <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-[#E50914]' : ''}"></i>
+                            </button>
+                            ${movie.source === 'custom' ? `<span class="absolute bottom-2.5 right-2.5 bg-emerald-950/90 text-emerald-300 text-[10px] font-semibold px-2 py-0.5 rounded-md border border-emerald-500/30">فلیمێ من</span>` : ''}
+                        </div>
+                        <div class="p-3 sm:p-3.5 flex flex-col gap-1 flex-1 justify-between">
+                            <h3 class="text-sm font-bold text-white line-clamp-1 group-hover:text-red-400 transition-colors">
+                                ${esc(movie.title)}
+                            </h3>
+                            <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                                <span>${esc(movie.category)}</span>
+                                <span>${esc(movie.year)}</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function toggleMyList(movieId) {
+            const idx = myList.indexOf(movieId);
+            if (idx > -1) {
+                myList.splice(idx, 1);
+                showToast('ژ لیستا تە هاتە ژێبرن', 'info');
+            } else {
+                myList.push(movieId);
+                const m = getAllKnownMovies().find(x => x.id === movieId);
+                if (m && !savedMovies.some(x => x.id === movieId)) {
+                    savedMovies.push(m);
+                    store(STORAGE_KEYS.SAVED, JSON.stringify(savedMovies));
+                }
+                showToast('بۆ لیستا تە هاتە زێدەکرن ✓', 'success');
+            }
+            store(STORAGE_KEYS.MY_LIST, JSON.stringify(myList));
+            updateMyListBadge();
+            renderMovies();
+            if (currentWatchMovie && currentWatchMovie.id === movieId) {
+                updateWatchFavButton(movieId);
+            }
+        }
+
+        function updateMyListBadge() {
+            const badge = document.getElementById('mylist-count');
+            badge.textContent = myList.length;
+            badge.classList.toggle('hidden', myList.length === 0);
+        }
+
+        // Player Modal & Server Switching
+        async function openWatchModal(movieId) {
+            const movie = getAllKnownMovies().find(m => m.id === String(movieId));
+            if (!movie) return;
+            currentWatchMovie = movie;
+            currentTrailerEmbedUrl = movie.trailer_url || '';
+
+            document.getElementById('watch-title').textContent = movie.title;
+            document.getElementById('watch-category').textContent = movie.category;
+            document.getElementById('watch-year').innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${esc(movie.year)}`;
+            document.getElementById('watch-rating').innerHTML = `<i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> ${esc(movie.rating)}`;
+            document.getElementById('watch-desc').textContent = movie.description;
+
+            const deleteBtn = document.getElementById('watch-delete-btn');
+            deleteBtn.classList.toggle('hidden', movie.source !== 'custom');
+            deleteBtn.classList.toggle('flex', movie.source === 'custom');
+            deleteBtn.onclick = () => deleteCustomMovie(movie.id);
+
+            const customBtn = document.getElementById('srv-btn-custom');
+            const hasCustomEmbed = !!buildBackupUrl(movie);
+            customBtn.classList.toggle('hidden', !hasCustomEmbed);
+            customBtn.classList.toggle('flex', hasCustomEmbed);
+
+            updateWatchFavButton(movie.id);
+            document.getElementById('watch-fav-btn').onclick = () => toggleMyList(movie.id);
+
+            const modal = document.getElementById('watch-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            switchServer('custom');
+            lucide.createIcons();
+        }
+
+        async function fetchTrailerForCurrentMovie(tmdbId) {
+            const token = watchToken;
+            let url = '';
+            try {
+                const list = ((await tmdb(`/movie/${tmdbId}/videos`)).results || []).filter(v => v.site === 'YouTube');
+                const t = list.find(v => v.type === 'Trailer' && v.official) || list.find(v => v.type === 'Trailer') || list[0];
+                if (t) url = `https://www.youtube.com/embed/${t.key}`;
+            } catch (e) { console.warn(e); }
+            if (token !== watchToken || currentServer !== 'trailer') return;
+            currentTrailerEmbedUrl = url || currentWatchMovie.trailer_url || '';
+            setIframeUrl(currentTrailerEmbedUrl, 'چ ترایلەر نەهاتە دیتن');
+        }
+
+        function buildBackupUrl(movie) {
+            if (movie.embed_url) return normalizeEmbedUrl(movie.embed_url);
+            if (!movie.tmdbId || !backupTemplate) return '';
+            return backupTemplate.replaceAll('{id}', movie.tmdbId).replaceAll('{nx_key}', encodeURIComponent(nxApiKey));
+        }
+
+        function switchServer(server) {
+            currentServer = server;
+            watchToken++;
+            ['nexstream', 'trailer', 'custom'].filter(s => document.getElementById(`srv-btn-${s}`)).forEach(s => {
+                document.getElementById(`srv-btn-${s}`).classList.toggle('!bg-[#E50914]', s === server);
+                document.getElementById(`srv-btn-${s}`).classList.toggle('!bg-zinc-800', s !== server);
+            });
+            const movie = currentWatchMovie;
+            if (!movie) return;
+            if (server === 'nexstream') {
+                const needsKey = embedTemplate.includes('{nx_key}') && !nxApiKey;
+                setIframeUrl(movie.tmdbId && !needsKey ? buildNexstreamUrl(movie.tmdbId) : '', needsKey ? 'کلیلێ Nexstream نینە' : 'ئەڤ فلیمە ل سێرڤەرێ ١ نینە');
+            } else if (server === 'custom') {
+                setIframeUrl(buildBackupUrl(movie), 'لینکێ یەدەگ نەهاتە دانان');
+            } else if (movie.tmdbId) {
+                setIframeUrl('', 'دگەڕێت بۆ ترایلەرا YouTube...');
+                fetchTrailerForCurrentMovie(movie.tmdbId);
+            } else {
+                setIframeUrl(movie.trailer_url || '', 'چ ترایلەر نەهاتە دیتن');
+            }
+        }
+
+        // Order: primary -> backup -> trailer
+        function nextServer() {
+            if (!currentWatchMovie) return;
+            const order = ['nexstream', ...(buildBackupUrl(currentWatchMovie) ? ['custom'] : []), 'trailer'];
+            const next = order[order.indexOf(currentServer) + 1];
+            if (next) switchServer(next);
+            else document.getElementById('player-status').textContent = 'چ سێرڤەرێن دی نینن';
+        }
+
+        function setIframeUrl(url, fallbackText = 'لینکێ پەخشکرنێ نەهاتە بارکرن') {
+            clearTimeout(loadTimer);
+            const old = document.getElementById('watch-iframe');
+            // A fresh iframe avoids stale load events and extra Back-button history
+            const iframe = old.cloneNode(false);
+            iframe.removeAttribute('src');
+            const fallback = document.getElementById('player-fallback-msg');
+            const link = document.getElementById('watch-newtab-link');
+            const status = document.getElementById('player-status');
+            if (url && !/^https?:\/\//i.test(url)) url = '';
+            const yt = url.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/);
+            // YouTube returns Error 153 when the page is opened from a file (no Referer)
+            const blocked = yt && location.protocol === 'file:';
+            const show = url && !blocked;
+
+            if (url) link.href = yt ? `https://www.youtube.com/watch?v=${yt[1]}` : url;
+            else link.removeAttribute('href');
+            link.classList.toggle('opacity-50', !url);
+            iframe.classList.toggle('hidden', !show);
+            fallback.classList.toggle('hidden', show);
+            fallback.classList.toggle('flex', !show);
+            document.getElementById('fallback-title').textContent = blocked ? 'YouTube ژ فایلێ ناڤخۆیی کار ناکەت (Error 153)' : fallbackText;
+            status.textContent = show ? 'بار دبیت...' : '';
+            if (show) {
+                iframe.onload = () => { clearTimeout(loadTimer); status.textContent = 'ئەگەر ڤیدیۆ نەهات، سێرڤەرێ دی بگرە'; };
+                
+                iframe.src = url;
+            }
+            old.replaceWith(iframe);
+            // Nothing to show on an embed server: fall through to the next one
+            
+        }
+
+        async function copyCurrentStreamLink() {
+            const href = document.getElementById('watch-newtab-link').getAttribute('href');
+            if (!href) return showToast('چ لینکەک بۆ کۆپیکرنێ نینە', 'info');
+            try {
+                await navigator.clipboard.writeText(href);
+                showToast('لینک هاتە کۆپیکرن ✓');
+            } catch (e) {
+                window.prompt('لینکی کۆپی بکە:', href);
+            }
+        }
+
+        function updateWatchFavButton(movieId) {
+            const btn = document.getElementById('watch-fav-btn');
+            const isSaved = myList.includes(movieId);
+            btn.innerHTML = `<i data-lucide="${isSaved ? 'check' : 'bookmark'}" class="w-4 h-4"></i><span>${isSaved ? 'د لیستا تە دایە' : 'لیستا من'}</span>`;
+            lucide.createIcons();
+        }
+
+        function closeWatchModal() {
+            const modal = document.getElementById('watch-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            watchToken++;
+            setIframeUrlReset();
+            document.body.style.overflow = '';
+            currentWatchMovie = null;
+            currentTrailerEmbedUrl = '';
+        }
+
+        function setIframeUrlReset() {
+            clearTimeout(loadTimer);
+            const old = document.getElementById('watch-iframe');
+            const fresh = old.cloneNode(false);
+            fresh.removeAttribute('src');
+            old.replaceWith(fresh);
+        }
+
+        // API Settings Modal
+        function openApiModal() {
+            syncApiInputs();
+            const modal = document.getElementById('api-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeApiModal() {
+            const modal = document.getElementById('api-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function applyEmbedPreset(presetKey) {
+            if (EMBED_PRESETS[presetKey]) {
+                document.getElementById('input-embed-template').value = EMBED_PRESETS[presetKey];
+            }
+        }
+
+        function handleSaveApiSettings(e) {
+            e.preventDefault();
+            tmdbApiKey = document.getElementById('input-tmdb-key').value.trim() || DEFAULTS.TMDB_KEY;
+            nxApiKey = document.getElementById('input-nx-key').value.trim();
+            embedTemplate = document.getElementById('input-embed-template').value.trim() || DEFAULTS.EMBED_TEMPLATE;
+
+            store(STORAGE_KEYS.TMDB_KEY, tmdbApiKey);
+            store(STORAGE_KEYS.NX_KEY, nxApiKey);
+            store(STORAGE_KEYS.EMBED_TEMPLATE, embedTemplate);
+            backupTemplate = document.getElementById('input-backup-template').value.trim();
+            store(STORAGE_KEYS.BACKUP, backupTemplate);
+
+            closeApiModal();
+            fetchAllFromTMDB();
+            showToast('ڕێکخستن هاتنە پاراستن و فلیم هاتنە نوێکرن', 'success');
+        }
+
+        function resetDefaultApiSettings() {
+            tmdbApiKey = DEFAULTS.TMDB_KEY;
+            nxApiKey = DEFAULTS.NX_KEY;
+            embedTemplate = DEFAULTS.EMBED_TEMPLATE;
+            store(STORAGE_KEYS.TMDB_KEY, tmdbApiKey);
+            store(STORAGE_KEYS.NX_KEY, nxApiKey);
+            store(STORAGE_KEYS.EMBED_TEMPLATE, embedTemplate);
+            syncApiInputs();
+            showToast('کلیلێن بنەڕەتی هاتنە زڤڕاندن', 'info');
+        }
+
+        // Manual Add Modal
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            document.getElementById('add-movie-form').reset();
+            document.getElementById('input-year').value = 2025;
+            document.getElementById('input-rating').value = 8.5;
+        }
+
+        function handleAddManualMovie(e) {
+            e.preventDefault();
+            const cat = document.getElementById('input-category').value;
+            const genreMap = { 'ئەکشن': 28, 'دراما': 18, 'کۆمێدی': 35, 'ئەنیمەیشن': 16 };
+            const newMovie = {
+                id: 'custom_' + Date.now(),
+                source: 'custom',
+                title: document.getElementById('input-title').value.trim(),
+                year: document.getElementById('input-year').value.trim() || '2025',
+                category: cat,
+                genreIds: genreMap[cat] ? [genreMap[cat]] : [],
+                rating: Number(document.getElementById('input-rating').value || 8.0).toFixed(1),
+                poster: document.getElementById('input-poster').value.trim(),
+                backdrop: document.getElementById('input-poster').value.trim(),
+                embed_url: normalizeEmbedUrl(document.getElementById('input-embed').value.trim()),
+                description: document.getElementById('input-desc').value.trim()
+            };
+
+            customMovies.unshift(newMovie);
+            store(STORAGE_KEYS.CUSTOM_MOVIES, JSON.stringify(customMovies));
+            setupHero(newMovie);
+            resetFilters();
+            closeAddModal();
+            showToast(`"${esc(newMovie.title)}" ب سەرکەفتیانە هاتە زێدەکرن!`, 'success');
+        }
+
+        function deleteCustomMovie(movieId) {
+            customMovies = customMovies.filter(m => m.id !== movieId);
+            myList = myList.filter(id => id !== movieId);
+            store(STORAGE_KEYS.CUSTOM_MOVIES, JSON.stringify(customMovies));
+            store(STORAGE_KEYS.MY_LIST, JSON.stringify(myList));
+            updateMyListBadge();
+            closeWatchModal();
+            renderMovies();
+            showToast('فلیم هاتە ژێبرن', 'info');
+        }
+
+        function exportMoviesJSON() {
+            const payload = customMovies.length > 0 ? customMovies : (tmdbPopular.length ? tmdbPopular : FALLBACK_MOVIES);
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'movies.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('فایلێ movies.json هاتە داگرتن!', 'success');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = type === 'success'
+                ? 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'
+                : type === 'error'
+                    ? 'bg-red-950/95 border-red-500/40 text-red-200'
+                    : 'bg-zinc-900/95 border-white/15 text-zinc-200';
+            const icon = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs sm:text-sm font-medium ${styles}`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
